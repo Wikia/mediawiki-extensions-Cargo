@@ -80,17 +80,15 @@ class CargoAppliedFilter {
 			}
 		}
 		if ( $this->lower_date != null ) {
-			$date_string = $this->lower_date['year'] . "-" . $this->lower_date['month'] . "-" .
-				$this->lower_date['day'];
-			$sql .= "date($value_field) >= date('$date_string') ";
+			$date_string = self::dateBoundToQuotedString( $cdb, $this->lower_date );
+			$sql .= "date($value_field) >= date($date_string) ";
 		}
 		if ( $this->upper_date != null ) {
 			if ( $this->lower_date != null ) {
 				$sql .= " AND ";
 			}
-			$date_string = $this->upper_date['year'] . "-" . $this->upper_date['month'] . "-" .
-				$this->upper_date['day'];
-			$sql .= "date($value_field) <= date('$date_string') ";
+			$date_string = self::dateBoundToQuotedString( $cdb, $this->upper_date );
+			$sql .= "date($value_field) <= date($date_string) ";
 		}
 		foreach ( $this->values as $i => $fv ) {
 			// Add an OR if filter also has search terms in addition to normal filter values
@@ -149,14 +147,20 @@ class CargoAppliedFilter {
 					$date_field = $cdb->addIdentifierQuotes( $this->filter->tableAlias ) . '.' . $cdb->addIdentifierQuotes( $this->filter->name );
 				}
 				[ $yearValue, $monthValue, $dayValue ] = CargoUtils::getDateFunctions( $date_field );
+				// The date parts come straight from the request, so
+				// force them to integers before they reach the SQL.
+				$year = (int)$fv->year;
+				$month = (int)$fv->month;
+				$day = (int)$fv->day;
+				$endYear = (int)$fv->end_year;
 				if ( $fv->time_period == 'day' ) {
-					$sql .= "$yearValue = {$fv->year} AND $monthValue = {$fv->month} AND $dayValue = {$fv->day} ";
+					$sql .= "$yearValue = $year AND $monthValue = $month AND $dayValue = $day ";
 				} elseif ( $fv->time_period == 'month' ) {
-					$sql .= "$yearValue = {$fv->year} AND $monthValue = {$fv->month} ";
+					$sql .= "$yearValue = $year AND $monthValue = $month ";
 				} elseif ( $fv->time_period == 'year' ) {
-					$sql .= "$yearValue = {$fv->year} ";
+					$sql .= "$yearValue = $year ";
 				} else { // if ( $fv->time_period == 'year range' ) {
-					$sql .= "$yearValue >= {$fv->year} AND $yearValue <= {$fv->end_year} ";
+					$sql .= "$yearValue >= $year AND $yearValue <= $endYear ";
 				}
 			} elseif ( $fv->is_numeric ) {
 				if ( $fv->lower_limit && $fv->upper_limit ) {
@@ -174,6 +178,22 @@ class CargoAppliedFilter {
 		}
 		$sql .= ")";
 		return $sql;
+	}
+
+	/**
+	 * Builds a quoted 'YYYY-MM-DD' SQL literal from a date-range bound
+	 * taken from the _lower_<field> / _upper_<field> request arrays.
+	 * The parts are user input, so each one is forced to an integer.
+	 *
+	 * @param \Wikimedia\Rdbms\IDatabase $cdb
+	 * @param array $date with 'year', 'month' and 'day' keys
+	 * @return string
+	 */
+	private static function dateBoundToQuotedString( $cdb, $date ) {
+		$year = (int)( $date['year'] ?? 0 );
+		$month = (int)( $date['month'] ?? 0 );
+		$day = (int)( $date['day'] ?? 0 );
+		return $cdb->addQuotes( sprintf( '%04d-%02d-%02d', $year, $month, $day ) );
 	}
 
 	public function getQueryParts( $mainTableName ) {
