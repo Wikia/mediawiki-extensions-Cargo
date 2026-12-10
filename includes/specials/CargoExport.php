@@ -8,6 +8,7 @@
  * @ingroup Cargo
  */
 
+use MediaWiki\Html\Html;
 use MediaWiki\Title\Title;
 
 class CargoExport extends UnlistedSpecialPage {
