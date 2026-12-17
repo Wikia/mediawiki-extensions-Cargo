@@ -57,6 +57,11 @@ class SpecialDeleteCargoTable extends UnlistedSpecialPage {
 	public function execute( $subpage = false ) {
 		$this->checkPermissions();
 
+		$user = $this->getUser();
+		if ( $user->getBlock() !== null ) {
+			$this->displayRestrictionError();
+		}
+
 		$out = $this->getOutput();
 		$req = $this->getRequest();
 		$csrfTokenSet = $this->getContext()->getCsrfTokenSet();
