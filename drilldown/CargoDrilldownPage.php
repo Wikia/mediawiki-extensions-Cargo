@@ -187,7 +187,7 @@ class CargoDrilldownPage extends QueryPage {
 				}
 				if ( $value !== '' ) {
 					$url .= ( strpos( $url, '?' ) ) ? '&' : '?';
-					$url .= $attribute . '=' . $value;
+					$url .= $attribute . '=' . urlencode( (string)$value );
 				}
 			}
 		}
@@ -889,11 +889,11 @@ END;
 				}
 			}
 			$curText .= ' (' . $curBucket['numValues'] . ') ';
-			$filterURL = $cur_url . "$filter_name=" . $curBucket['lowerNumber'];
+			$filterURL = $cur_url . urlencode( $filter_name ) . '=' . $curBucket['lowerNumber'];
 			if ( $curBucket['higherNumber'] != null ) {
 				$filterURL .= '-' . $curBucket['higherNumber'];
 			}
-			$text .= '<a href="' . $filterURL . '">' . $curText . '</a>';
+			$text .= Html::rawElement( 'a', [ 'href' => $filterURL ], $curText );
 		}
 		return $text;
 	}
