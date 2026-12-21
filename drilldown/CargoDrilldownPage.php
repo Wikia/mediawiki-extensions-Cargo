@@ -187,7 +187,9 @@ class CargoDrilldownPage extends QueryPage {
 				}
 				if ( $value !== '' ) {
 					$url .= ( strpos( $url, '?' ) ) ? '&' : '?';
+					// Fandom-start
 					$url .= $attribute . '=' . urlencode( (string)$value );
+					// Fandom-end
 				}
 			}
 		}
@@ -889,11 +891,13 @@ END;
 				}
 			}
 			$curText .= ' (' . $curBucket['numValues'] . ') ';
+			// Fandom-start
 			$filterURL = $cur_url . urlencode( $filter_name ) . '=' . $curBucket['lowerNumber'];
 			if ( $curBucket['higherNumber'] != null ) {
 				$filterURL .= '-' . $curBucket['higherNumber'];
 			}
 			$text .= Html::rawElement( 'a', [ 'href' => $filterURL ], $curText );
+			// Fandom-end
 		}
 		return $text;
 	}
