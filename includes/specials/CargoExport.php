@@ -202,8 +202,9 @@ class CargoExport extends UnlistedSpecialPage {
 				}
 				$curEvent = [
 					// Get first field for the title - not
-					// necessarily the page name.
-					'title' => htmlspecialchars( $eventTitle ),
+					// necessarily the page name. Not escaped
+					// here, because FullCalendar escapes it.
+					'title' => $eventTitle,
 					'start' => $eventStart,
 					'end' => $eventEnd,
 					'color' => htmlspecialchars( $eventColor ),
@@ -273,7 +274,10 @@ class CargoExport extends UnlistedSpecialPage {
 
 				$data = [
 					'id' => $eventID,
-					'text' => htmlspecialchars( urldecode( $eventTitle ) ),
+					// Cargo stores "<" and ">" as entities; decode
+					// first so the gantt library, which renders the
+					// text as HTML, gets it escaped exactly once.
+					'text' => htmlspecialchars( html_entity_decode( urldecode( $eventTitle ), ENT_QUOTES ) ),
 					'start_date' => $eventStart,
 					'end_date' => $eventEnd,
 					'duration' => $eventDuration
