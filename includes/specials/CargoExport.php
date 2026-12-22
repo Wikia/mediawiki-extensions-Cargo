@@ -8,6 +8,7 @@
  * @ingroup Cargo
  */
 
+use MediaWiki\Html\Html;
 use MediaWiki\Title\Title;
 
 class CargoExport extends UnlistedSpecialPage {
@@ -200,14 +201,27 @@ class CargoExport extends UnlistedSpecialPage {
 					$startDatePrecision = CargoStore::DATE_ONLY;
 				}
 				$curEvent = [
+					// Fandom-start
 					// Get first field for the title - not
-					// necessarily the page name.
+					// necessarily the page name. Not escaped
+					// here, because FullCalendar escapes it.
 					'title' => $eventTitle,
 					'start' => $eventStart,
 					'end' => $eventEnd,
-					'color' => $eventColor,
-					'textColor' => $eventTextColor,
-					'description' => $eventDescription
+					// FullCalendar puts the colors into a style
+					// attribute unescaped, so they must be escaped
+					// here; decode Cargo's stored entities first so
+					// they are escaped exactly once.
+					'color' => $eventColor === null ? null :
+						htmlspecialchars( html_entity_decode( $eventColor, ENT_QUOTES ) ),
+					'textColor' => $eventTextColor === null ? null :
+						htmlspecialchars( html_entity_decode( $eventTextColor, ENT_QUOTES ) ),
+					// Cargo stores "<" and ">" as entities, and
+					// ext.cargo.calendar.js decodes the description
+					// once; decode first so it is escaped exactly once.
+					'description' => $eventDescription === null ? null :
+						htmlspecialchars( html_entity_decode( $eventDescription, ENT_QUOTES ) )
+					// Fandom-end
 				];
 				if ( array_key_exists( '_pageName', $queryResult ) ) {
 					$title = Title::newFromText( $queryResult['_pageName'] );
@@ -223,7 +237,7 @@ class CargoExport extends UnlistedSpecialPage {
 			}
 		}
 
-		print json_encode( $displayedArray );
+		print json_encode( $displayedArray, JSON_HEX_TAG | JSON_HEX_QUOT );
 	}
 
 	/**
@@ -272,7 +286,12 @@ class CargoExport extends UnlistedSpecialPage {
 
 				$data = [
 					'id' => $eventID,
-					'text' => $eventTitle,
+					// Fandom-start
+					// Cargo stores "<" and ">" as entities; decode
+					// first so the gantt library, which renders the
+					// text as HTML, gets it escaped exactly once.
+					'text' => htmlspecialchars( html_entity_decode( urldecode( $eventTitle ), ENT_QUOTES ) ),
+					// Fandom-end
 					'start_date' => $eventStart,
 					'end_date' => $eventEnd,
 					'duration' => $eventDuration
@@ -423,10 +442,12 @@ class CargoExport extends UnlistedSpecialPage {
 						continue;
 					}
 					$fieldValue = $queryResult[$fieldName];
-					if ( trim( $fieldValue ) == '' ) {
+					// Fandom-start
+					if ( $fieldValue === null || trim( $fieldValue ) === '' ) {
 						continue;
 					}
-					$eventDescription .= "<strong>$fieldName:</strong> $fieldValue<br />\n";
+					// Fandom-end
+					$eventDescription .= Html::element( 'strong', [], "$fieldName:" ) . " $fieldValue<br />\n";
 				}
 
 				if ( array_key_exists( 'name', $queryResult ) ) {

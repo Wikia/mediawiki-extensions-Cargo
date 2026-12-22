@@ -146,6 +146,7 @@ class CargoSQLQuery {
 			'/\binto\b/i' => 'INTO',
 			'/\bfrom\b/i' => 'FROM',
 			'/\bunion\b/i' => 'UNION',
+			'/\btable\b/i' => 'TABLE',
 			'/;/' => ';',
 			'/@/' => '@',
 			'/\<\?/' => '<?',

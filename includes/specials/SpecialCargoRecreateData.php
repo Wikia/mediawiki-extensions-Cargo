@@ -30,6 +30,11 @@ class SpecialCargoRecreateData extends UnlistedSpecialPage {
 
 		$this->checkPermissions();
 
+		$user = $this->getUser();
+		if ( $user->getBlock() !== null ) {
+			$this->displayRestrictionError();
+		}
+
 		$out = $this->getOutput();
 		$out->enableOOUI();
 		$this->setHeaders();
