@@ -208,8 +208,14 @@ class CargoExport extends UnlistedSpecialPage {
 					'title' => $eventTitle,
 					'start' => $eventStart,
 					'end' => $eventEnd,
-					'color' => $eventColor === null ? null : htmlspecialchars( $eventColor ),
-					'textColor' => $eventTextColor === null ? null : htmlspecialchars( $eventTextColor ),
+					// FullCalendar puts the colors into a style
+					// attribute unescaped, so they must be escaped
+					// here; decode Cargo's stored entities first so
+					// they are escaped exactly once.
+					'color' => $eventColor === null ? null :
+						htmlspecialchars( html_entity_decode( $eventColor, ENT_QUOTES ) ),
+					'textColor' => $eventTextColor === null ? null :
+						htmlspecialchars( html_entity_decode( $eventTextColor, ENT_QUOTES ) ),
 					// Cargo stores "<" and ">" as entities, and
 					// ext.cargo.calendar.js decodes the description
 					// once; decode first so it is escaped exactly once.
